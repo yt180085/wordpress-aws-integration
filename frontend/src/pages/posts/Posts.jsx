@@ -128,7 +128,7 @@ function Posts() {
       }
     };
 
-    loadPosts();
+    void loadPosts();
 
     return () => {
       isMounted = false;
