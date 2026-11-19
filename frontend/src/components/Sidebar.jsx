@@ -5,8 +5,6 @@ import {
   LayoutDashboard,
   Users,
   UserPlus,
-  Building2,
-  Settings,
   LogOut,
 } from 'lucide-react'
 import toast from 'react-hot-toast'

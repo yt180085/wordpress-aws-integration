@@ -1,16 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import Posts from "./pages/posts/Posts";
 import Spinner from './components/Spinner'
 
-// Lazy-loaded pages
-const Login = lazy(() => import('./pages/Login'))
-const Signup = lazy(() => import('./pages/Signup'))
-const Dashboard = lazy(() => import('./pages/Dashboard'))
-const AddEmployee = lazy(() => import('./pages/AddEmployee'))
-const EmployeeList = lazy(() => import('./pages/Employees'))
-const EditEmployee = lazy(() => import('./pages/EditEmployee'))
 
 function App() {
   return (
@@ -39,16 +32,8 @@ function App() {
         }
       >
         <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/" element={<Navigate to="/posts" replace />} />
           <Route path="/posts" element={<Posts />} />
-          <Route path="/employees/add" element={<AddEmployee />} />
-          <Route path="/employees" element={<EmployeeList />} />
-          <Route path="/employees/edit/:id" element={<EditEmployee />} />
         </Routes>
       </Suspense>
     </>

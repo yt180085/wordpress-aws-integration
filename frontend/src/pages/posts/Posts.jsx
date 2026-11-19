@@ -83,7 +83,56 @@ function Posts() {
   };
 
   useEffect(() => {
-    fetchPosts();
+    let isMounted = true;
+
+    const loadPosts = async () => {
+      try {
+        setError("");
+
+        const response = await fetch(API_URL, {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load posts. HTTP ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.items)) {
+          throw new Error("Invalid API response");
+        }
+
+        const sortedPosts = [...data.items].sort(
+          (a, b) =>
+            new Date(b.occurred_at).getTime() -
+            new Date(a.occurred_at).getTime()
+        );
+
+        if (isMounted) {
+          setPosts(sortedPosts);
+          setCurrentPage(1);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.message || "Unable to load WordPress posts."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadPosts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Search posts by title.
