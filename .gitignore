@@ -1,0 +1,29 @@
+
+# Node.js dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# WordPress configuration and local files
+wp-config.php
+wp-content/uploads/
+wp-content/cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system and editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# AWS credentials
+.aws/
+credentials
