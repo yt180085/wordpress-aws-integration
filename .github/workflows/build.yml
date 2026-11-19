@@ -31,7 +31,7 @@ jobs:
           restore-keys: ${{ runner.os }}-sonar
 
       - name: Authenticate with SonarQube
-        uses: SonarSource/sonarqube-auth-action@v1.2
+        uses: SonarSource/sonarqube-auth-action@bba0c5629afd26ab56e4e3b84d8c7639d24073e0
         id: auth
 
       - name: SonarQube Scan
