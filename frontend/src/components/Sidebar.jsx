@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -13,10 +13,8 @@ import { logoutUser } from '../services/employeeApi'
 import ConfirmDialog from './ConfirmDialog'
 
 function Sidebar() {
-  const navigate = useNavigate()
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
 
   const menuItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -26,22 +24,8 @@ function Sidebar() {
   ]
 
   const handleLogout = async () => {
-    try {
-      setLoggingOut(true)
-
       await logoutUser()
-
       toast.success('Logged out successfully')
-    } catch (error) {
-      console.error('Logout API error:', error)
-      toast.error('Session ended locally. Server logout could not be confirmed.')
-    } finally {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      setLoggingOut(false)
-      setShowLogoutConfirm(false)
-      navigate('/login', { replace: true })
-    }
   }
 
   return (
@@ -95,7 +79,6 @@ function Sidebar() {
         cancelText="Cancel"
         onConfirm={handleLogout}
         onCancel={() => setShowLogoutConfirm(false)}
-        loading={loggingOut}
       />
     </>
   )
