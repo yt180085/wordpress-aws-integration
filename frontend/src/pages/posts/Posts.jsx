@@ -7,7 +7,6 @@ import {
   FileText,
   ChevronLeft,
   ChevronRight,
-  waitFor
 } from "lucide-react";
 
 const API_URL =
