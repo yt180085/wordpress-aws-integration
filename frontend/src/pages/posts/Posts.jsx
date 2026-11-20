@@ -14,6 +14,28 @@ const API_URL =
 
 const POSTS_PER_PAGE = 10;
 
+async function getSortedPosts() {
+  const response = await fetch(API_URL, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load posts. HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!data.success || !Array.isArray(data.items)) {
+    throw new Error("Invalid API response");
+  }
+
+  return [...data.items].sort(
+    (a, b) =>
+      new Date(b.occurred_at).getTime() -
+      new Date(a.occurred_at).getTime()
+  );
+}
+
 function getPostImage(content) {
   // First priority: WordPress featured image
   if (content?.featured_image) {
@@ -46,32 +68,10 @@ function Posts() {
 
       setError("");
 
-      const response = await fetch(API_URL, {
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Failed to load posts. HTTP ${response.status}`
-        );
-      }
-
-      const data = await response.json();
-
-      if (!data.success || !Array.isArray(data.items)) {
-        throw new Error("Invalid API response");
-      }
-
-      // Lambda already returns unique, latest published posts.
-      const sortedPosts = [...data.items].sort(
-        (a, b) =>
-          new Date(b.occurred_at).getTime() -
-          new Date(a.occurred_at).getTime()
-      );
+      const sortedPosts = await getSortedPosts();
 
       setPosts(sortedPosts);
       setCurrentPage(1);
-
     } catch (err) {
       setError(
         err.message || "Unable to load WordPress posts."
@@ -89,27 +89,7 @@ function Posts() {
       try {
         setError("");
 
-        const response = await fetch(API_URL, {
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `Failed to load posts. HTTP ${response.status}`
-          );
-        }
-
-        const data = await response.json();
-
-        if (!data.success || !Array.isArray(data.items)) {
-          throw new Error("Invalid API response");
-        }
-
-        const sortedPosts = [...data.items].sort(
-          (a, b) =>
-            new Date(b.occurred_at).getTime() -
-            new Date(a.occurred_at).getTime()
-        );
+        const sortedPosts = await getSortedPosts();
 
         if (isMounted) {
           setPosts(sortedPosts);
