@@ -177,7 +177,7 @@ describe('Posts component', () => {
   })
 
     it('retries fetching posts when Try Again is clicked', async () => {
-    // First API request fails
+    
     fetch.mockResolvedValueOnce({
       ok: false,
       status: 500,
@@ -185,12 +185,12 @@ describe('Posts component', () => {
 
     render(<Posts />)
 
-    // Confirm the error appears
+    
     expect(
       await screen.findByText('Failed to load posts. HTTP 500')
     ).toBeInTheDocument()
 
-    // Prepare a successful response for the retry
+   
     fetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
@@ -199,12 +199,12 @@ describe('Posts component', () => {
       }),
     })
 
-    // Click Try Again
+    
     fireEvent.click(
       screen.getByRole('button', { name: 'Try Again' })
     )
 
-    // Confirm posts load successfully
+    
     expect(
       await screen.findByText('React Testing')
     ).toBeInTheDocument()
@@ -217,12 +217,12 @@ describe('Posts component', () => {
     it('refreshes posts when Refresh is clicked', async () => {
     render(<Posts />)
 
-    // Wait for initial posts to load
+    
     expect(
       await screen.findByText('React Testing')
     ).toBeInTheDocument()
 
-    // Prepare updated posts for the refresh request
+    
     const updatedPosts = [
       {
         event_id: 'event-3',
@@ -245,12 +245,10 @@ describe('Posts component', () => {
       }),
     })
 
-    // Click Refresh
     fireEvent.click(
       screen.getByRole('button', { name: 'Refresh' })
     )
 
-    // Confirm updated posts appear
     expect(
       await screen.findByText('Updated React Guide')
     ).toBeInTheDocument()
