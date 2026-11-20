@@ -62,4 +62,8 @@ jobs:
           args: >
             -Dsonar.organization=yt180085
             -Dsonar.projectKey=yt180085_wordpress-aws-integration
+            -Dsonar.sources=frontend/src
+            -Dsonar.tests=frontend/src
+            -Dsonar.test.inclusions=**/*.test.jsx
+            -Dsonar.exclusions=**/*.test.jsx
             -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
