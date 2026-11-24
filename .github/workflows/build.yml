@@ -1,5 +1,5 @@
 
-name: SonarQube Analysis
+name: SonarQube Analysis and AWS Deployment
 
 on:
   push:
@@ -67,3 +67,49 @@ jobs:
             -Dsonar.test.inclusions=**/*.test.jsx
             -Dsonar.exclusions=**/*.test.jsx
             -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
+
+  deploy:
+    name: Deploy React frontend to AWS
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --ignore-scripts
+
+      - name: Build React frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::072128243432:role/GitHubActionsDeployRole
+          aws-region: ap-southeast-2
+          role-session-name: GitHubActionsDeploy
+
+      - name: Deploy files to S3
+        run: |
+          aws s3 sync frontend/dist/ s3://wordpress-aws-frontend-072128243432/ --delete
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id E3G8A3ZTIMIAYW \
+            --paths "/*"
