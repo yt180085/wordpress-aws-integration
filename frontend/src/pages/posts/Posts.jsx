@@ -153,7 +153,7 @@ function Posts() {
             </h1>
 
             <p className="text-gray-500 mt-1">
-              Live content loaded directly from DynamoDB through API Gateway.
+              Live content loaded directly from DynamoDB through API Gateway:-
             </p>
           </div>
 
