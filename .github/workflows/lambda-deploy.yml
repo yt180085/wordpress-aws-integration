@@ -43,7 +43,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: lambda/${{ matrix.folder }}
-        run: npm ci --omit=dev
+        run: npm ci --omit=dev --ignore-scripts
 
       - name: Validate Lambda source
         working-directory: lambda/${{ matrix.folder }}
