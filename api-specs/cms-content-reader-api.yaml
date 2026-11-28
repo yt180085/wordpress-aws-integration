@@ -1,0 +1,33 @@
+openapi: "3.0.1"
+info:
+  title: "cms-content-reader-api"
+  version: "2026-11-24 10:17:49UTC"
+servers:
+- url: "https://vrxtoxsfbf.execute-api.ap-southeast-2.amazonaws.com/{basePath}"
+  variables:
+    basePath:
+      default: ""
+paths:
+  /contents:
+    get:
+      responses:
+        default:
+          description: "Default response for GET /contents"
+      x-amazon-apigateway-integration:
+        payloadFormatVersion: "2.0"
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:ap-southeast-2:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-southeast-2:072128243432:function:cms-content-reader/invocations"
+        connectionType: "INTERNET"
+x-amazon-apigateway-cors:
+  allowMethods:
+  - "GET"
+  - "OPTIONS"
+  allowHeaders:
+  - "*"
+  maxAge: 0
+  allowCredentials: false
+  allowOrigins:
+  - "http://localhost:5173"
+  - "https://dznt8gfrgg2mn.cloudfront.net"
+x-amazon-apigateway-importexport-version: "1.0"

@@ -1,0 +1,22 @@
+openapi: "3.0.1"
+info:
+  title: "cms-event-bridge-api"
+  version: "2026-11-17 06:20:04UTC"
+servers:
+- url: "https://p3kohrsd4i.execute-api.ap-southeast-2.amazonaws.com/{basePath}"
+  variables:
+    basePath:
+      default: ""
+paths:
+  /events:
+    post:
+      responses:
+        default:
+          description: "Default response for POST /events"
+      x-amazon-apigateway-integration:
+        payloadFormatVersion: "2.0"
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri: "arn:aws:apigateway:ap-southeast-2:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-southeast-2:072128243432:function:cms-event-processor/invocations"
+        connectionType: "INTERNET"
+x-amazon-apigateway-importexport-version: "1.0"
