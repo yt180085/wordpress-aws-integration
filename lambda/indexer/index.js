@@ -11,7 +11,7 @@ export const handler = async () => {
     const bucketName = process.env.S3_BUCKET;
 
     if (!tableName || !bucketName) {
-        throw new Error("Missing DYNAMODB_TABLE or S3_BUCKET environment variable");
+        throw new Error("Missing DYNAMODB_TABLE or || S3_BUCKET environment variable");
     }
 
     console.log("Reading records from DynamoDB:", tableName);
