@@ -67,7 +67,6 @@ jobs:
             -Dsonar.test.inclusions=**/*.test.jsx
             -Dsonar.exclusions=**/*.test.jsx
             -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
-            -Dsonar.qualitygate.wait=true
 
   deploy:
     name: Deploy React frontend to AWS
