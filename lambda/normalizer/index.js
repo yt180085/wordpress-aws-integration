@@ -38,19 +38,19 @@ export const handler = async (event) => {
 
                 // WordPress Event Management fields.
                 event_details: {
-                    event_date: payload.event_details?.event_date || "",
-                    start_time: payload.event_details?.start_time || "",
-                    end_time: payload.event_details?.end_time || "",
-                    venue: payload.event_details?.venue || "",
-                    organizer_name: payload.event_details?.organizer_name || "",
-                    mobile: payload.event_details?.mobile || "",
-                    email: payload.event_details?.email || "",
-                    registration_url: payload.event_details?.registration_url || "",
-                    capacity: Number(payload.event_details?.capacity || 0)
+                    event_date: payload.content?.event_details?.event_date || "",
+                    start_time: payload.content?.event_details?.start_time || "",
+                    end_time: payload.content?.event_details?.end_time || "",
+                    venue: payload.content?.event_details?.venue || "",
+                    organizer_name: payload.content?.event_details?.organizer_name || "",
+                    mobile: payload.content?.event_details?.mobile || "",
+                    email: payload.content?.event_details?.email || "",
+                    registration_url: payload.content?.event_details?.registration_url || "",
+                    capacity: Number(payload.content?.event_details?.capacity || 0)
                 },
 
-                event_categories: Array.isArray(payload.event_categories)
-                    ? payload.event_categories
+                event_categories: Array.isArray(payload.content?.event_categories)
+                    ? payload.content.event_categories
                     : []
             };
 
