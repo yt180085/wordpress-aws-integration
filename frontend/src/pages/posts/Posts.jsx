@@ -7,6 +7,14 @@ import {
   FileText,
   ChevronLeft,
   ChevronRight,
+  CalendarDays,
+  Clock3,
+  MapPin,
+  User,
+  Phone,
+  Mail,
+  Users,
+  Tag,
 } from "lucide-react";
 
 const API_URL =
@@ -47,6 +55,53 @@ function getPostImage(content) {
   const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
 
   return match ? match[1] : "";
+}
+
+function formatDate(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return date.toLocaleDateString();
+}
+
+function EventDetail({ icon: Icon, label, value, href }) {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  return (
+    <div className="flex items-start gap-2 text-sm text-gray-600">
+      <Icon size={17} className="text-blue-600 mt-0.5 shrink-0" />
+
+      <div className="min-w-0">
+        <span className="font-semibold text-gray-700">
+          {label}:{" "}
+        </span>
+
+        {href ? (
+          <a
+            href={href}
+            className="text-blue-600 hover:underline break-all"
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel={
+              href.startsWith("http")
+                ? "noopener noreferrer"
+                : undefined
+            }
+          >
+            {value}
+          </a>
+        ) : (
+          <span className="break-words">{value}</span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function Posts() {
@@ -149,11 +204,11 @@ function Posts() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-800">
-              WordPress Posts
+              WordPress Posts & Events
             </h1>
 
             <p className="text-gray-500 mt-1">
-              Live content loaded directly from DynamoDB through API Gateway:-
+              Live content loaded from DynamoDB through API Gateway.
             </p>
           </div>
 
@@ -266,6 +321,22 @@ function Posts() {
               {paginatedPosts.map((item) => {
                 const imageUrl = getPostImage(item.content);
 
+                const eventDetails = item.event_details || {};
+                const eventCategories = Array.isArray(
+                  item.event_categories
+                )
+                  ? item.event_categories
+                  : [];
+
+                const hasEventDetails = Object.values(
+                  eventDetails
+                ).some(
+                  (value) =>
+                    value !== undefined &&
+                    value !== null &&
+                    value !== ""
+                );
+
                 return (
                   <div
                     key={item.event_id}
@@ -275,7 +346,7 @@ function Posts() {
                     {imageUrl ? (
                       <img
                         src={imageUrl}
-                        alt={item.content.title || "Post image"}
+                        alt={item.content?.title || "Post image"}
                         className="w-full h-56 object-cover"
                         loading="lazy"
                         onError={(e) => {
@@ -285,7 +356,9 @@ function Posts() {
                     ) : (
                       <div className="w-full h-56 bg-gray-100 flex flex-col items-center justify-center text-gray-400">
                         <FileText size={42} />
-                        <span className="text-sm mt-2">No image available</span>
+                        <span className="text-sm mt-2">
+                          No image available
+                        </span>
                       </div>
                     )}
 
@@ -299,42 +372,156 @@ function Posts() {
                         </span>
 
                         <span className="text-xs text-gray-400">
-                          ID: {item.content.id}
+                          ID: {item.content?.id || "N/A"}
                         </span>
                       </div>
 
                       {/* Title */}
                       <h2 className="text-xl font-bold text-gray-800 mb-3">
-                        {item.content.title || "Untitled Post"}
+                        {item.content?.title || "Untitled Post"}
                       </h2>
 
                       {/* Description */}
                       <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                        {item.content.content_text || "No description available."}
+                        {item.content?.content_text ||
+                          "No description available."}
                       </p>
 
                       {/* Post Details */}
-                      <div className="space-y-2 text-sm text-gray-500 flex-1">
+                      <div className="space-y-2 text-sm text-gray-500">
                         <p>
-                          <strong className="text-gray-700">Type:</strong>{" "}
-                          {item.content.type || "Post"}
+                          <strong className="text-gray-700">
+                            Type:
+                          </strong>{" "}
+                          {item.content?.type || "Post"}
                         </p>
 
                         <p>
-                          <strong className="text-gray-700">Event:</strong>{" "}
+                          <strong className="text-gray-700">
+                            Event:
+                          </strong>{" "}
                           {item.event_type || "N/A"}
                         </p>
 
                         <p>
-                          <strong className="text-gray-700">Updated:</strong>{" "}
+                          <strong className="text-gray-700">
+                            Updated:
+                          </strong>{" "}
                           {item.occurred_at
-                            ? new Date(item.occurred_at).toLocaleString()
+                            ? new Date(
+                                item.occurred_at
+                              ).toLocaleString()
                             : "N/A"}
                         </p>
                       </div>
 
+                      {/* Event Information */}
+                      {hasEventDetails && (
+                        <div className="mt-5 border-t border-gray-100 pt-4">
+                          <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                            Event Information
+                          </h3>
+
+                          <div className="space-y-3">
+                            <EventDetail
+                              icon={CalendarDays}
+                              label="Event Date"
+                              value={formatDate(
+                                eventDetails.event_date
+                              )}
+                            />
+
+                            <EventDetail
+                              icon={Clock3}
+                              label="Start Time"
+                              value={eventDetails.start_time}
+                            />
+
+                            <EventDetail
+                              icon={Clock3}
+                              label="End Time"
+                              value={eventDetails.end_time}
+                            />
+
+                            <EventDetail
+                              icon={MapPin}
+                              label="Venue"
+                              value={eventDetails.venue}
+                            />
+
+                            <EventDetail
+                              icon={User}
+                              label="Organizer"
+                              value={eventDetails.organizer_name}
+                            />
+
+                            <EventDetail
+                              icon={Phone}
+                              label="Mobile"
+                              value={eventDetails.mobile}
+                              href={
+                                eventDetails.mobile
+                                  ? `tel:${eventDetails.mobile}`
+                                  : undefined
+                              }
+                            />
+
+                            <EventDetail
+                              icon={Mail}
+                              label="Email"
+                              value={eventDetails.email}
+                              href={
+                                eventDetails.email
+                                  ? `mailto:${eventDetails.email}`
+                                  : undefined
+                              }
+                            />
+
+                            <EventDetail
+                              icon={Users}
+                              label="Capacity"
+                              value={eventDetails.capacity}
+                            />
+                          </div>
+
+                          {/* Registration */}
+                          {eventDetails.registration_url && (
+                            <a
+                              href={eventDetails.registration_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-4 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-lg transition"
+                            >
+                              Register for Event
+                              <ExternalLink size={16} />
+                            </a>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Event Categories */}
+                      {eventCategories.length > 0 && (
+                        <div className="mt-5 border-t border-gray-100 pt-4">
+                          <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                            <Tag size={16} />
+                            Event Categories
+                          </h3>
+
+                          <div className="flex flex-wrap gap-2">
+                            {eventCategories.map((category, index) => (
+                              <span
+                                key={`${category}-${index}`}
+                                className="text-xs font-medium bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full"
+                              >
+                                {category}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       {/* View Post */}
-                      {item.content.url && (
+                      {item.content?.url && (
                         <a
                           href={item.content.url}
                           target="_blank"

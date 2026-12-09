@@ -1,5 +1,7 @@
-
-import { DynamoDBClient, PutItemCommand } from "@aws-sdk/client-dynamodb";
+import {
+    DynamoDBClient,
+    PutItemCommand
+} from "@aws-sdk/client-dynamodb";
 
 const dynamodb = new DynamoDBClient({});
 const tableName = process.env.DYNAMODB_TABLE;
@@ -13,6 +15,7 @@ export const handler = async (event) => {
         try {
             const payload = JSON.parse(record.body);
 
+            // Normalize WordPress event payload.
             const normalizedEvent = {
                 event_id: payload.event_id || "unknown",
                 event_type: payload.event_type || "unknown",
@@ -28,12 +31,27 @@ export const handler = async (event) => {
                     slug: payload.content?.slug || "",
                     url: payload.content?.url || "",
                     modified_gmt: payload.content?.modified_gmt || "",
-
-                    // New image and content fields.
                     content_html: payload.content?.content_html || "",
                     content_text: payload.content?.content_text || "",
                     featured_image: payload.content?.featured_image || ""
-                }
+                },
+
+                // WordPress Event Management fields.
+                event_details: {
+                    event_date: payload.event_details?.event_date || "",
+                    start_time: payload.event_details?.start_time || "",
+                    end_time: payload.event_details?.end_time || "",
+                    venue: payload.event_details?.venue || "",
+                    organizer_name: payload.event_details?.organizer_name || "",
+                    mobile: payload.event_details?.mobile || "",
+                    email: payload.event_details?.email || "",
+                    registration_url: payload.event_details?.registration_url || "",
+                    capacity: Number(payload.event_details?.capacity || 0)
+                },
+
+                event_categories: Array.isArray(payload.event_categories)
+                    ? payload.event_categories
+                    : []
             };
 
             if (!tableName) {
@@ -42,12 +60,27 @@ export const handler = async (event) => {
                 );
             }
 
+            // Convert normalized event into DynamoDB attributes.
             const item = {
-                event_id: { S: normalizedEvent.event_id },
-                event_type: { S: normalizedEvent.event_type },
-                source: { S: normalizedEvent.source },
-                occurred_at: { S: normalizedEvent.occurred_at },
-                site_url: { S: normalizedEvent.site_url },
+                event_id: {
+                    S: normalizedEvent.event_id
+                },
+
+                event_type: {
+                    S: normalizedEvent.event_type
+                },
+
+                source: {
+                    S: normalizedEvent.source
+                },
+
+                occurred_at: {
+                    S: normalizedEvent.occurred_at
+                },
+
+                site_url: {
+                    S: normalizedEvent.site_url
+                },
 
                 content_id: {
                     N: String(normalizedEvent.content.id)
@@ -77,7 +110,6 @@ export const handler = async (event) => {
                     S: normalizedEvent.content.modified_gmt
                 },
 
-                // Store complete WordPress content.
                 content_html: {
                     S: normalizedEvent.content.content_html
                 },
@@ -88,6 +120,46 @@ export const handler = async (event) => {
 
                 featured_image: {
                     S: normalizedEvent.content.featured_image
+                },
+
+                // Store event details as a DynamoDB Map.
+                event_details: {
+                    M: {
+                        event_date: {
+                            S: normalizedEvent.event_details.event_date
+                        },
+                        start_time: {
+                            S: normalizedEvent.event_details.start_time
+                        },
+                        end_time: {
+                            S: normalizedEvent.event_details.end_time
+                        },
+                        venue: {
+                            S: normalizedEvent.event_details.venue
+                        },
+                        organizer_name: {
+                            S: normalizedEvent.event_details.organizer_name
+                        },
+                        mobile: {
+                            S: normalizedEvent.event_details.mobile
+                        },
+                        email: {
+                            S: normalizedEvent.event_details.email
+                        },
+                        registration_url: {
+                            S: normalizedEvent.event_details.registration_url
+                        },
+                        capacity: {
+                            N: String(normalizedEvent.event_details.capacity)
+                        }
+                    }
+                },
+
+                // Store event categories as a DynamoDB List.
+                event_categories: {
+                    L: normalizedEvent.event_categories.map(category => ({
+                        S: String(category)
+                    }))
                 },
 
                 // Preserve complete normalized event.
